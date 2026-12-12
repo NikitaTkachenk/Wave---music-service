@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Track;
+
 class MusicController extends Controller
 {
     public function index()
@@ -27,17 +29,6 @@ class MusicController extends Controller
         return view('track', compact('track'));
     }
 
-    public function favorites()
-    {
-        $allTracks = config('demo.tracks');
-        $favoriteIds = config('demo.favorites');
-
-        $tracks = collect($allTracks)
-            ->whereIn('id', $favoriteIds)
-            ->values();
-
-        return view('favorites', compact('tracks'));
-    }
 
     public function recommendations()
     {
@@ -54,5 +45,34 @@ class MusicController extends Controller
             'artists' => config('demo.artists'),
             'genres' => config('demo.genres'),
         ]);
+    }
+
+    public function favorites()
+    {
+        $tracks = auth()->user()
+            ->favoriteTracks()
+            ->with(['artist', 'album', 'genres'])
+            ->latest('favorite_track.created_at')
+            ->get();
+
+        return view('favorites', compact('tracks'));
+    }
+
+    public function addFavorite(Track $track)
+    {
+        auth()->user()
+            ->favoriteTracks()
+            ->syncWithoutDetaching([$track->id]);
+
+        return back()->with('success', 'Композицію додано до улюбленого!');
+    }
+
+    public function removeFavorite(Track $track)
+    {
+        auth()->user()
+            ->favoriteTracks()
+            ->detach($track->id);
+
+        return back()->with('success', 'Композицію видалено з улюбленого!');
     }
 }

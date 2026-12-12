@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -18,6 +19,8 @@ return new class extends Migration
             $table->foreignId('genre_id')
                 ->constrained()
                 ->cascadeOnDelete();
+
+            $table->unique(['track_id', 'genre_id']);
         });
     }
 

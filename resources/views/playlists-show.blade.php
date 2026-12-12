@@ -1,55 +1,47 @@
 
 @extends('layouts.app')
 
-@section('title', 'WAVE - ' . $playlist->name)
+@section('title', $playlist->name . ' | WAVE')
 
 @section('content')
 
-<div class="page-heading">
+<div class="page-header">
     <div>
+        <p class="page-subtitle">ТВОЯ МУЗИЧНА КОЛЕКЦІЯ</p>
         <h1>{{ $playlist->name }}</h1>
-        <p>{{ $playlist->description ?? 'Мій музичний плейлист' }}</p>
+        <p class="page-description">
+            {{ $playlist->description ?? 'Твій персональний плейлист.' }}
+        </p>
     </div>
 
-    <a href="/playlists" class="primary-button">
-        ← Мої плейлисти
+    <a href="{{ route('playlists.index') }}" class="btn-secondary">
+        ← Назад до плейлистів
     </a>
 </div>
 
-<div class="catalog-banner">
-    <div>
-        <small>МІЙ ПЛЕЙЛИСТ</small>
-        <h2>{{ $playlist->name }}</h2>
-        <p>{{ $playlist->tracks->count() }} композицій</p>
+<div class="music-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Композиції плейлиста</h2>
+            <p>{{ $playlist->tracks->count() }} композицій</p>
+        </div>
     </div>
-</div>
 
-@if (session('success'))
-    <div class="success-message">
-        {{ session('success') }}
-    </div>
-@endif
-
-<div class="section-header">
-    <h2>Композиції плейлиста</h2>
-</div>
-
-<div class="playlist-track-list">
-
-    @forelse ($playlist->tracks as $track)
-
-        <div class="playlist-track">
-
-            <div class="mini-cover">♫</div>
-
-            <div class="playlist-track-info">
+    @forelse($playlist->tracks as $track)
+        <div class="track-row">
+            <div class="track-info">
                 <h3>{{ $track->title }}</h3>
                 <p>{{ $track->artist->name ?? 'Невідомий виконавець' }}</p>
             </div>
 
-            <a href="/music/{{ $track->id }}" class="play-button">
-                ▶
-            </a>
+            <span>
+                @if($track->duration)
+                    {{ gmdate('i:s', $track->duration) }}
+                @else
+                    --:--
+                @endif
+            </span>
 
             <form
                 action="{{ route('playlists.tracks.remove', [$playlist, $track]) }}"
@@ -58,60 +50,52 @@
                 @csrf
                 @method('DELETE')
 
-                <button type="submit" class="delete-button">
+                <button type="submit" class="btn-delete">
                     Видалити
                 </button>
             </form>
-
         </div>
-
     @empty
-
-        <div class="empty-state">
-            <h3>У плейлисті ще немає композицій</h3>
-            <p>Додай музику зі свого каталогу.</p>
-        </div>
-
+        <p>У цьому плейлисті поки немає композицій.</p>
     @endforelse
 
 </div>
 
-<div class="section-header">
-    <h2>Додати композицію</h2>
-</div>
+<div class="music-section">
+    <div class="section-heading">
+        <div>
+            <h2>Додати композицію</h2>
+            <p>Обери музику зі своєї бібліотеки.</p>
+        </div>
+    </div>
 
-<div class="playlist-form">
+    @forelse($availableTracks as $track)
+        <div class="track-row">
+            <div class="track-info">
+                <h3>{{ $track->title }}</h3>
+                <p>{{ $track->artist->name ?? 'Невідомий виконавець' }}</p>
+            </div>
 
-    <form
-        action="{{ route('playlists.tracks.add', $playlist) }}"
-        method="POST"
-    >
-        @csrf
+            <form
+                action="{{ route('playlists.tracks.add', $playlist) }}"
+                method="POST"
+            >
+                @csrf
 
-        <label>Вибери композицію</label>
+                <input
+                    type="hidden"
+                    name="track_id"
+                    value="{{ $track->id }}"
+                >
 
-        <select name="track_id" required>
-            <option value="">Оберіть композицію</option>
-
-            @foreach ($availableTracks as $track)
-                <option value="{{ $track->id }}">
-                    {{ $track->title }} -
-                    {{ $track->artist->name ?? 'Невідомий виконавець' }}
-                </option>
-            @endforeach
-
-        </select>
-
-        @error('track_id')
-            <p class="form-error">{{ $message }}</p>
-        @enderror
-
-        <button type="submit" class="primary-button">
-            ＋ Додати композицію
-        </button>
-
-    </form>
-
+                <button type="submit" class="btn-primary">
+                    + Додати
+                </button>
+            </form>
+        </div>
+    @empty
+        <p>Усі доступні композиції вже додані.</p>
+    @endforelse
 </div>
 
 @endsection

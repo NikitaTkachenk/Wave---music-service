@@ -76,29 +76,63 @@
 
         </div>
 
-        <details class="profile-dropdown">
-            <summary class="profile">
-                <div class="profile-avatar"></div>
-                <div>
-                    <strong>Мій профіль</strong>
-                    <small>Увійти в акаунт</small>
+        {{-- Блок користувача --}}
+        @auth
+            <details class="profile-dropdown">
+                <summary class="profile">
+                    <div class="profile-avatar">
+                        {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
+                    </div>
+
+                    <div class="profile-info">
+                        <strong>{{ auth()->user()->name }}</strong>
+                        <small>Мій акаунт</small>
+                    </div>
+
+                    <span class="profile-arrow">⌃</span>
+                </summary>
+
+                <div class="profile-dropdown-content">
+                    <a href="{{ route('profile') }}" class="profile-menu-link">
+                        Мій профіль
+                    </a>
+
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="profile-logout-button">
+                            Вийти з акаунта
+                        </button>
+                    </form>
                 </div>
-            </summary>
+            </details>
+        @else
+            <details class="profile-dropdown">
+                <summary class="profile">
+                    <div class="profile-avatar">?</div>
 
-            <div class="profile-dropdown-content">
-                <h3>Вітаємо у WAVE!</h3>
-                <p>Увійдіть, щоб користуватися всіма можливостями музичного сервісу.</p>
-                <a href="{{ route('login') }}" class="profile-login-button">
-                    Увійти
-                </a>
-                <div class="profile-register">
-                    Ще не маєте акаунта?
-                    <a href="{{ route('register') }}">Зареєструватися</a>
+                    <div class="profile-info">
+                        <strong>Мій профіль</strong>
+                        <small>Гість</small>
+                    </div>
+
+                    <span class="profile-arrow">⌃</span>
+                </summary>
+
+                <div class="profile-dropdown-content">
+                    <h3>Вітаємо у WAVE!</h3>
+                    <p>Увійдіть, щоб користуватися всіма можливостями музичного сервісу.</p>
+
+                    <a href="{{ route('login') }}" class="profile-login-button">
+                        Увійти
+                    </a>
+
+                    <div class="profile-register">
+                        Ще не маєте акаунта?
+                        <a href="{{ route('register') }}">Зареєструватися</a>
+                    </div>
                 </div>
-
-            </div>
-
-        </details>
+            </details>
+        @endauth
 
     </aside>
 

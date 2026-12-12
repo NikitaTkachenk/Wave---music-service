@@ -11,20 +11,11 @@ class PlaylistController extends Controller
 
     public function index()
     {
-        $tracks = collect(config('demo.tracks'));
+        $playlists = Playlist::with('tracks.artist')
+            ->latest()
+            ->get();
 
-        $playlists = collect(config('demo.playlists'))
-            ->map(function ($playlist) use ($tracks) {
-                $playlist['track_list'] = $tracks
-                    ->whereIn('id', $playlist['tracks'])
-                    ->values();
-
-                return $playlist;
-            });
-
-        return view('playlists', [
-            'playlists' => $playlists,
-        ]);
+        return view('playlists', compact('playlists'));
     }
 
 
@@ -54,7 +45,7 @@ class PlaylistController extends Controller
             }
         )->with('artist')->get();
 
-        return view('playlist-show', compact(
+        return view('playlists-show', compact(
             'playlist',
             'availableTracks'
         ));

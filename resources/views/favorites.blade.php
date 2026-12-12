@@ -5,52 +5,106 @@
 
 @section('content')
 
-<div class="favorites-banner">
+<div class="page-header">
     <div>
-        <p class="page-subtitle">ТВОЯ МУЗИКА</p>
+        <p class="page-subtitle">ТВОЯ МУЗИЧНА КОЛЕКЦІЯ</p>
         <h1>Улюблене</h1>
-        <p>Усі композиції, які ти додав до своєї колекції.</p>
-    </div>
-
-    <div>
-        <h2>{{ count($tracks) }}</h2>
-        <span>композицій</span>
+        <p class="page-description">
+            Композиції, які ти зберіг для себе.
+        </p>
     </div>
 </div>
 
-<div class="favorites-toolbar">
-    <h2>Мої улюблені композиції</h2>
-    <span>{{ count($tracks) }} треків</span>
-</div>
+@if(session('success'))
+    <div class="alert-success">
+        {{ session('success') }}
+    </div>
+@endif
 
-<div class="favorites-table">
+<div class="music-section">
 
-    @forelse($tracks as $index => $track)
-        <div class="favorite-track">
+    <div class="section-heading">
+        <div>
+            <h2>Улюблені композиції</h2>
+            <p>Твоя персональна добірка музики</p>
+        </div>
 
-            <span>{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</span>
+        <span class="playlist-count">
+            {{ $tracks->count() }} композицій
+        </span>
+    </div>
 
-            <img
-                src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=120"
-                alt="{{ $track['title'] }}"
-            >
+    <div class="favorite-list">
 
-            <div>
-                <h3>{{ $track['title'] }}</h3>
-                <p>{{ $track['artist'] }}</p>
+        @forelse($tracks as $track)
+
+            <div class="favorite-track">
+
+                <div class="favorite-track-info">
+                    <div class="favorite-track-icon">♫</div>
+
+                    <div>
+                        <h3>{{ $track->title }}</h3>
+
+                        <p>
+                            {{ $track->artist->name ?? 'Невідомий виконавець' }}
+                            @if($track->album)
+                                · {{ $track->album->title }}
+                            @endif
+                        </p>
+                    </div>
+                </div>
+
+                <div class="favorite-track-genres">
+                    @foreach($track->genres as $genre)
+                        <span>{{ $genre->name }}</span>
+                    @endforeach
+                </div>
+
+                <span class="favorite-duration">
+                    @if($track->duration)
+                        {{ gmdate('i:s', $track->duration) }}
+                    @else
+                        --:--
+                    @endif
+                </span>
+
+                <form
+                    action="{{ route('favorites.remove', $track) }}"
+                    method="POST"
+                >
+                    @csrf
+                    @method('DELETE')
+
+                    <button
+                        type="submit"
+                        class="favorite-remove"
+                        title="Видалити з улюбленого"
+                    >
+                        ♥
+                    </button>
+                </form>
+
             </div>
 
-            <span>{{ $track['album'] }}</span>
-            <span>{{ $track['duration'] }}</span>
+        @empty
 
-            <button onclick="alert('Плеєр буде додано пізніше')">
-                ▶
-            </button>
+            <div class="favorite-empty">
+                <div>♡</div>
+                <h3>Тут поки що порожньо</h3>
+                <p>
+                    Додавай композиції до улюбленого,
+                    щоб вони з'являлися в цій добірці.
+                </p>
 
-        </div>
-    @empty
-        <p>У списку поки немає улюблених композицій.</p>
-    @endforelse
+                <a href="{{ url('/music') }}" class="btn-primary">
+                    Перейти до каталогу
+                </a>
+            </div>
+
+        @endforelse
+
+    </div>
 
 </div>
 

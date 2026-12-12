@@ -20,6 +20,7 @@ return new class extends Migration
                 ->constrained()
                 ->cascadeOnDelete();
 
+
             $table->unique(['playlist_id', 'track_id']);
         });
     }

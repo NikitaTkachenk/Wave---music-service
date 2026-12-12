@@ -18,7 +18,21 @@
             <p>Увійдіть до свого облікового запису</p>
         </div>
 
-        <form action="#" method="POST" onsubmit="return false;">
+        @if (session('success'))
+            <div class="auth-success">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="auth-error">
+                @foreach ($errors->all() as $error)
+                    <p>{{ $error }}</p>
+                @endforeach
+            </div>
+        @endif
+
+        <form action="{{ route('login.store') }}" method="POST">
             @csrf
 
             <div class="auth-form-group">
@@ -28,7 +42,9 @@
                     id="email"
                     name="email"
                     placeholder="example@gmail.com"
+                    value="{{ old('email') }}"
                     required
+                    autocomplete="email"
                 >
             </div>
 
@@ -40,16 +56,20 @@
                     name="password"
                     placeholder="Введіть пароль"
                     required
+                    autocomplete="current-password"
                 >
             </div>
 
             <div class="auth-options">
                 <label class="auth-checkbox">
-                    <input type="checkbox" name="remember">
+                    <input
+                        type="checkbox"
+                        name="remember"
+                        value="1"
+                        {{ old('remember') ? 'checked' : '' }}
+                    >
                     <span>Запам'ятати мене</span>
                 </label>
-
-                <a href="#" class="auth-link">Забули пароль?</a>
             </div>
 
             <button type="submit" class="auth-submit">

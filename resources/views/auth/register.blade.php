@@ -18,7 +18,15 @@
             <p>Приєднуйтеся до музичного світу WAVE</p>
         </div>
 
-        <form action="#" method="POST" onsubmit="return false;">
+        @if ($errors->any())
+            <div class="auth-error">
+                @foreach ($errors->all() as $error)
+                    <p>{{ $error }}</p>
+                @endforeach
+            </div>
+        @endif
+
+        <form action="{{ route('register.store') }}" method="POST">
             @csrf
 
             <div class="auth-form-group">
@@ -28,7 +36,9 @@
                     id="name"
                     name="name"
                     placeholder="Ваше ім'я"
+                    value="{{ old('name') }}"
                     required
+                    autocomplete="name"
                 >
             </div>
 
@@ -39,7 +49,9 @@
                     id="email"
                     name="email"
                     placeholder="example@gmail.com"
+                    value="{{ old('email') }}"
                     required
+                    autocomplete="email"
                 >
             </div>
 
@@ -51,6 +63,8 @@
                     name="password"
                     placeholder="Створіть пароль"
                     required
+                    minlength="8"
+                    autocomplete="new-password"
                 >
             </div>
 
@@ -62,6 +76,8 @@
                     name="password_confirmation"
                     placeholder="Повторіть пароль"
                     required
+                    minlength="8"
+                    autocomplete="new-password"
                 >
             </div>
 
